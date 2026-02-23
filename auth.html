@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Netflix Clone - 로그인</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .auth-container {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #1a1a2e 0%, #0f3460 100%);
+      padding: 20px;
+    }
+
+    .auth-box {
+      background: rgba(24,24,24,0.95);
+      padding: 40px;
+      border-radius: 8px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.6);
+    }
+
+    .auth-box h1 {
+      font-size: 2rem;
+      margin-bottom: 10px;
+      color: #fff;
+    }
+
+    .auth-box p {
+      color: #999;
+      margin-bottom: 30px;
+      font-size: 0.9rem;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      margin-bottom: 8px;
+      color: #e5e5e5;
+      font-weight: 500;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 10px 12px;
+      background: #2a2a2a;
+      border: 1px solid #444;
+      border-radius: 4px;
+      color: #fff;
+      font-size: 1rem;
+      transition: border-color 0.2s;
+    }
+
+    .form-group input:focus {
+      outline: none;
+      border-color: #e50914;
+      background: #333;
+    }
+
+    .form-group input::placeholder {
+      color: #666;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 10px;
+      background: #e50914;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+      margin-top: 20px;
+    }
+
+    .submit-btn:hover {
+      background: #b20710;
+    }
+
+    .submit-btn:disabled {
+      background: #666;
+      cursor: not-allowed;
+    }
+
+    .toggle-link {
+      text-align: center;
+      margin-top: 20px;
+      color: #999;
+      font-size: 0.9rem;
+    }
+
+    .toggle-link a {
+      color: #e50914;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .toggle-link a:hover {
+      color: #fff;
+    }
+
+    .error-message {
+      background: #ff4444;
+      color: #fff;
+      padding: 10px;
+      border-radius: 4px;
+      margin-bottom: 16px;
+      font-size: 0.85rem;
+      display: none;
+    }
+
+    .error-message.show {
+      display: block;
+    }
+
+    .success-message {
+      background: #44ff44;
+      color: #000;
+      padding: 10px;
+      border-radius: 4px;
+      margin-bottom: 16px;
+      font-size: 0.85rem;
+      display: none;
+    }
+
+    .success-message.show {
+      display: block;
+    }
+
+    .loader {
+      display: none;
+      border: 3px solid #444;
+      border-top: 3px solid #e50914;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .form-group.hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+<div class="auth-container">
+  <div class="auth-box">
+    <h1 id="authTitle">로그인</h1>
+    <p id="authSubtitle">Netflix 계정으로 로그인하세요</p>
+
+    <div class="error-message" id="errorMessage"></div>
+    <div class="success-message" id="successMessage"></div>
+
+    <form id="authForm">
+      <!-- 회원가입 전용 필드 -->
+      <div class="form-group hidden" id="usernameField">
+        <label for="username">사용자명</label>
+        <input type="text" id="username" placeholder="원하는 사용자명 입력">
+      </div>
+
+      <!-- 공통 필드 -->
+      <div class="form-group">
+        <label for="email">이메일</label>
+        <input type="email" id="email" placeholder="your@email.com" required>
+      </div>
+
+      <div class="form-group">
+        <label for="password">비밀번호</label>
+        <input type="password" id="password" placeholder="최소 6자리" required>
+      </div>
+
+      <div class="loader" id="loader"></div>
+      <button type="submit" class="submit-btn" id="submitBtn">로그인</button>
+    </form>
+
+    <div class="toggle-link">
+      계정이 없으신가요? <a onclick="toggleAuthMode()">회원가입</a>
+    </div>
+  </div>
+</div>
+
+<script src="api.js"></script>
+<script>
+let isLoginMode = true;
+
+function toggleAuthMode() {
+  isLoginMode = !isLoginMode;
+
+  const usernameField = document.getElementById('usernameField');
+  const authTitle = document.getElementById('authTitle');
+  const authSubtitle = document.getElementById('authSubtitle');
+  const submitBtn = document.getElementById('submitBtn');
+  const toggleLink = document.querySelector('.toggle-link');
+
+  if (isLoginMode) {
+    usernameField.classList.add('hidden');
+    authTitle.textContent = '로그인';
+    authSubtitle.textContent = 'Netflix 계정으로 로그인하세요';
+    submitBtn.textContent = '로그인';
+    toggleLink.innerHTML = '계정이 없으신가요? <a onclick="toggleAuthMode()">회원가입</a>';
+  } else {
+    usernameField.classList.remove('hidden');
+    authTitle.textContent = '회원가입';
+    authSubtitle.textContent = '새로운 계정을 만드세요';
+    submitBtn.textContent = '회원가입';
+    toggleLink.innerHTML = '이미 계정이 있으신가요? <a onclick="toggleAuthMode()">로그인</a>';
+  }
+
+  document.getElementById('authForm').reset();
+  clearMessages();
+}
+
+async function handleAuth(e) {
+  e.preventDefault();
+
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value.trim();
+  const username = document.getElementById('username').value.trim();
+  const loader = document.getElementById('loader');
+  const submitBtn = document.getElementById('submitBtn');
+  const errorMessage = document.getElementById('errorMessage');
+  const successMessage = document.getElementById('successMessage');
+
+  // Validation
+  if (!email || !password) {
+    showError('이메일과 비밀번호를 입력하세요');
+    return;
+  }
+
+  if (!isLoginMode && !username) {
+    showError('사용자명을 입력하세요');
+    return;
+  }
+
+  // Loading state
+  loader.style.display = 'block';
+  submitBtn.disabled = true;
+
+  try {
+    let response;
+
+    if (isLoginMode) {
+      response = await AuthAPI.login(email, password);
+    } else {
+      response = await AuthAPI.register(email, username, password);
+    }
+
+    if (response.error) {
+      showError(response.error);
+    } else {
+      showSuccess(isLoginMode ? '로그인 성공!' : '회원가입 성공!');
+      setTimeout(() => {
+        window.location.href = 'index.html';
+      }, 1500);
+    }
+  } catch (err) {
+    showError('오류 발생: ' + err.message);
+  } finally {
+    loader.style.display = 'none';
+    submitBtn.disabled = false;
+  }
+}
+
+function showError(message) {
+  const errorMessage = document.getElementById('errorMessage');
+  errorMessage.textContent = message;
+  errorMessage.classList.add('show');
+  setTimeout(() => {
+    errorMessage.classList.remove('show');
+  }, 5000);
+}
+
+function showSuccess(message) {
+  const successMessage = document.getElementById('successMessage');
+  successMessage.textContent = message;
+  successMessage.classList.add('show');
+}
+
+function clearMessages() {
+  document.getElementById('errorMessage').classList.remove('show');
+  document.getElementById('successMessage').classList.remove('show');
+}
+
+// Check if already logged in
+if (AuthAPI.isAuthenticated()) {
+  window.location.href = 'index.html';
+}
+
+document.getElementById('authForm').addEventListener('submit', handleAuth);
+</script>
+
+</body>
+</html>

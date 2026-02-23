@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Netflix</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+</head>
+<body>
+
+  <!-- ===== NAVBAR ===== -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-left">
+      <div class="logo">NETFLIX</div>
+      <ul class="nav-links">
+        <li><a href="#" class="active">홈</a></li>
+        <li><a href="#">TV 프로그램</a></li>
+        <li><a href="#">영화</a></li>
+        <li><a href="#">NEW! 요즘 대세</a></li>
+        <li><a href="#">내가 찜한 콘텐츠</a></li>
+      </ul>
+    </div>
+    <div class="nav-right">
+      <div class="search-wrap" id="searchWrap">
+        <i class="fa fa-search search-icon" id="searchToggle"></i>
+        <input type="text" class="search-input" id="searchInput" placeholder="제목, 사람, 장르" />
+      </div>
+      <i class="fa fa-bell nav-icon"></i>
+      <div class="profile-wrap">
+        <div class="profile-avatar"></div>
+        <i class="fa fa-caret-down"></i>
+        <div class="profile-dropdown">
+          <div class="dropdown-item">
+            <div class="mini-avatar"></div>
+            <span>내 프로필</span>
+          </div>
+          <hr />
+          <a href="#">프로필 관리</a>
+          <a href="#">계정</a>
+          <a href="#">고객 센터</a>
+          <hr />
+          <a href="javascript:void(0)" onclick="logoutUser()">Netflix 로그아웃</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ===== HERO ===== -->
+  <section class="hero">
+    <div class="hero-bg" id="heroBg"></div>
+    <div class="hero-vignette"></div>
+    <div class="hero-content">
+      <div class="hero-badge"><span class="n-letter">N</span> 시리즈</div>
+      <h1 class="hero-title" id="heroTitle"></h1>
+      <p class="hero-desc" id="heroDesc"></p>
+      <div class="hero-btns">
+        <button class="btn-play" id="heroPlayBtn">
+          <i class="fa fa-play"></i> 재생
+        </button>
+        <button class="btn-info" id="heroInfoBtn">
+          <i class="fa fa-info-circle"></i> 상세 정보
+        </button>
+      </div>
+    </div>
+    <div class="hero-side">
+      <button class="mute-btn" id="muteBtn"><i class="fa fa-volume-mute" id="muteIcon"></i></button>
+      <div class="maturity">18+</div>
+    </div>
+  </section>
+
+  <!-- ===== MAIN ROWS ===== -->
+  <main class="main-content" id="mainContent">
+    <div id="rowsArea"></div>
+  </main>
+
+  <!-- ===== SEARCH OVERLAY ===== -->
+  <div class="search-overlay" id="searchOverlay">
+    <p class="search-label" id="searchLabel">검색 결과</p>
+    <div class="search-grid" id="searchGrid"></div>
+  </div>
+
+  <!-- ===== VIDEO PLAYER ===== -->
+  <div class="player-overlay" id="playerOverlay">
+    <button class="player-close" id="playerClose"><i class="fa fa-times"></i></button>
+    <div class="player-container">
+      <div class="player-wrapper">
+        <iframe
+          id="trailerFrame"
+          class="trailer-iframe"
+          width="100%"
+          height="100%"
+          frameborder="0"
+          allow="autoplay; encrypted-media"
+          allowfullscreen>
+        </iframe>
+      </div>
+      <div class="player-info">
+        <h2 id="playerTitle"></h2>
+        <p id="playerDesc"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MODAL ===== -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal-box" id="modalBox">
+      <button class="modal-close" id="modalClose"><i class="fa fa-times"></i></button>
+      <div class="modal-header">
+        <img class="modal-hero-img" id="mHeroImg" src="" alt="" />
+        <div class="modal-hero-fade"></div>
+        <div class="modal-hero-content">
+          <h2 id="mTitle"></h2>
+          <div class="modal-hero-btns">
+            <button class="btn-play" id="modalPlayBtn"><i class="fa fa-play"></i> 재생</button>
+            <button class="modal-sm-btn"><i class="fa fa-plus"></i></button>
+            <button class="modal-sm-btn"><i class="fa fa-thumbs-up"></i></button>
+            <button class="modal-sm-btn modal-sm-mute"><i class="fa fa-volume-mute"></i></button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="modal-left">
+          <div class="modal-tags">
+            <span class="match-pct" id="mMatch"></span>
+            <span class="age-tag" id="mAge"></span>
+            <span id="mYear"></span>
+            <span class="hd-tag">HD</span>
+          </div>
+          <p id="mDesc"></p>
+        </div>
+        <div class="modal-right">
+          <p><span class="dim">장르: </span><span id="mGenre"></span></p>
+          <p><span class="dim">평점: </span><span id="mRating"></span></p>
+          <p><span class="dim">출연진: </span><span id="mCast"></span></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer">
+    <div class="footer-social">
+      <i class="fab fa-facebook-square"></i>
+      <i class="fab fa-instagram"></i>
+      <i class="fab fa-twitter"></i>
+      <i class="fab fa-youtube"></i>
+    </div>
+    <div class="footer-links">
+      <a href="#">자막 및 자막 해설</a>
+      <a href="#">오디오 및 자막</a>
+      <a href="#">미디어 센터</a>
+      <a href="#">개인정보 처리방침</a>
+      <a href="#">고객 센터</a>
+      <a href="#">계정</a>
+      <a href="#">이용 약관</a>
+      <a href="#">회사 정보</a>
+      <a href="#">채용 정보</a>
+      <a href="#">쿠키 설정</a>
+      <a href="#">연락처</a>
+      <a href="#">광고 정보</a>
+    </div>
+    <p class="footer-copy">© 2024 Netflix Clone &mdash; 교육 목적으로 제작된 비상업적 사이트입니다.</p>
+  </footer>
+
+  <script src="api.js"></script>
+  <script src="script.js"></script>
+
+  <script>
+    // 서버 연결 확인
+    window.addEventListener('load', async () => {
+      try {
+        const response = await fetch('http://localhost:5000/api/movies', {
+          method: 'GET',
+          headers: { 'Accept': 'application/json' }
+        });
+
+        if (!response.ok) {
+          throw new Error('서버 응답 오류');
+        }
+
+        console.log('✅ 백엔드 서버 연결 성공');
+      } catch (err) {
+        console.error('❌ 백엔드 서버 연결 실패:', err.message);
+        console.warn('다음을 확인하세요:');
+        console.warn('1. 터미널에서 "npm run dev" 실행');
+        console.warn('2. http://localhost:5000에서 서버가 실행 중인지 확인');
+        console.warn('3. .env 파일에서 PORT 설정 확인');
+      }
+    });
+  </script>
+</body>
+</html>
